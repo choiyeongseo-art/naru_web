@@ -2,13 +2,16 @@ import { z } from 'zod';
 
 export const plazaPoses=['idle','read','sit','dance'] as const;
 export const PlazaPosition=z.object({x:z.number().finite().min(.06).max(.94),y:z.number().finite().min(.30).max(.94)});
+const plazaWalk=z.enum(['left','right']).nullable().optional();
 export const PlazaPeer=PlazaPosition.extend({
   id:z.string().uuid(),nickname:z.string().trim().min(1).max(20),
   avatar:z.object({hair:z.number().int().min(0).max(6),outfit:z.number().int().min(0).max(6),accessory:z.number().int().min(0).max(5),face:z.number().int().min(0).max(2).optional()}),
   pose:z.enum(plazaPoses),
+  walk:plazaWalk,
 });
 export type PlazaPerson=z.infer<typeof PlazaPeer>;
-export const PlazaMove=PlazaPosition.extend({id:z.string().uuid(),pose:z.enum(plazaPoses)});
+export type PlazaWalkDirection=NonNullable<PlazaPerson['walk']>;
+export const PlazaMove=PlazaPosition.extend({id:z.string().uuid(),pose:z.enum(plazaPoses),walk:plazaWalk});
 export const PlazaChat=z.object({id:z.string().uuid(),sender:z.string().uuid(),text:z.string().trim().min(1).max(160)});
 export type ChatMessage={id:string;sender:string;nickname:string;text:string;at:number};
 export function clampBeach(x:number,y:number){return {x:Math.max(.06,Math.min(.94,x)),y:Math.max(.30,Math.min(.94,y))};}

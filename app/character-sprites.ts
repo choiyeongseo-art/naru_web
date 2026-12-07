@@ -1,4 +1,5 @@
 import runtime from './character-motion.json';
+import wardrobeHair from './wardrobe-hair-motion.json';
 import type { CharacterPose } from './character';
 
 export type SpriteFrame = { x:number; y:number; w:number; h:number; face?:{x:number;y:number;angle:number} };
@@ -7,9 +8,17 @@ export type CharacterAtlas = { src:string; width:number; height:number; states:R
 export type SpriteViewport = { atlas:CharacterAtlas; frame:SpriteFrame; scale:number };
 const atlases=runtime.atlases as Record<string,CharacterAtlas>;
 
-export function getCharacterAtlas(outfit:number):CharacterAtlas {
+type WardrobeHairAtlas = CharacterAtlas & { walk?:SpriteFrame[] };
+const hairAtlases:Record<number,Record<number,WardrobeHairAtlas>>=wardrobeHair;
+
+export function getWardrobeHairAtlas(hair:number,outfit=0):WardrobeHairAtlas|undefined {
+  const variants=hairAtlases[hair];
+  return variants?.[outfit]??variants?.[0];
+}
+
+export function getCharacterAtlas(outfit:number,hair=0):CharacterAtlas {
   // Keep the same fallback as the original avatar renderer for unfinished wardrobe entries.
-  return atlases[outfit]||atlases[0];
+  return getWardrobeHairAtlas(hair,outfit)??atlases[outfit]??atlases[0];
 }
 
 export const poseDisplayScale:Record<CharacterPose,number>={idle:1,read:.9,sit:.9,dance:1};

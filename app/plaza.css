@@ -17,7 +17,8 @@
 .login-invite-close{position:absolute;right:10px;top:9px;display:flex;padding:4px}
 /* Let both course-tab labels occupy one text line at every viewport. */
 .desktop .course-controls>.mini-tabs{display:flex;flex:0 0 auto;min-width:280px;width:max-content;max-width:100%;gap:4px}
-.desktop .course-controls>.mini-tabs>button{flex:0 0 auto;width:auto;min-width:124px;white-space:nowrap;word-break:keep-all;padding:11px 18px;font-size:16px;line-height:1.3}
+.desktop .course-controls>.mini-tabs>button{flex:0 0 auto;width:auto;min-width:124px;white-space:nowrap;word-break:keep-all;padding:11px 18px;font-size:16px;line-height:1.3;border:1px solid #a5bfd6;background:var(--portal-silver)}
+.desktop .course-controls>.mini-tabs>button.active{border-color:#5794ca;background:var(--portal-glass)}
 .desktop .course-controls>.mini-tabs>button:last-child{min-width:150px}
 .desktop .course-controls>.search-box{flex:1 1 240px;min-width:0}
 /* Large, distinct entry to the shared beach. */
@@ -31,17 +32,14 @@
 .plaza-launch-art{width:156px;height:90px;overflow:hidden;border:1px solid #a9d4e3;border-radius:9px;background:#d8f4ff;flex-shrink:0}
 .plaza-launch-art img{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
 .plaza-launch>span:nth-child(2){display:flex;flex-direction:column;gap:8px}
-.plaza-launch small{font-size:10px;letter-spacing:1.6px;color:#5281a0}
 .plaza-launch strong{font-size:23px;font-weight:400;line-height:1.5;word-break:keep-all}
 .plaza-launch>span>span{font-size:14px;line-height:1.6}
 .plaza-launch>svg{margin-left:auto;flex-shrink:0}
 .desktop.is-plaza .window-content{grid-template-columns:minmax(0,1fr)}
 .desktop.is-plaza .profile-column{display:none}
-.plaza-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:24px}
-.plaza-heading .eyebrow{display:flex;gap:7px;align-items:center;font-size:11px;letter-spacing:1.1px;color:#357e9f}
-.plaza-heading h1{font-size:29px;line-height:1.65;margin:8px 0;color:#1e588b;font-weight:400;word-break:keep-all}
+.plaza-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:16px}
+.plaza-heading h1{font-size:29px;line-height:1.5;margin:0;color:#1e588b;font-weight:400;word-break:keep-all}
 .plaza-heading h1 .emoji{margin-left:8px;font-size:28px}
-.plaza-heading p{font-size:15px;line-height:1.8;color:#65859b}
 .plaza-heading>.button{flex-shrink:0;font-size:14px}
 .plaza-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:15px;align-items:stretch}
 .plaza-world-panel,.plaza-chat-panel{min-width:0;border:1px solid #98bbd0;border-radius:12px;overflow:hidden;background:#f6fcff;box-shadow:inset 0 1px #fff,0 3px 0 #d5e6ef}
@@ -70,7 +68,6 @@
 .plaza-chat-panel{display:flex;flex-direction:column;min-height:650px;max-height:850px}
 .plaza-chat-heading{display:flex;align-items:center;gap:8px;background:linear-gradient(#fff,#e0eaf2 45%,#b4c8d8 48%,#eef7fb);border-bottom:1px solid #9eb9cb;padding:15px 14px;color:#2f6289}
 .plaza-chat-heading h2{font-size:18px;font-weight:400}
-.plaza-chat-heading>span{margin-left:auto;font-size:9px;letter-spacing:.8px}
 .plaza-people{padding:12px 14px;border-bottom:1px dashed #b8d4e2;background:#f8fdff}
 .plaza-people>span{font-size:12px;display:flex;gap:5px;color:#62869e}
 .plaza-people>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-height:82px;overflow:auto}
@@ -88,9 +85,9 @@
 .plaza-chat-message p{width:fit-content;max-width:100%;padding:10px 12px;background:#eef7fd;border:1px solid #c4dce9;border-radius:0 10px 10px 10px;color:#2c5777;font-size:14px;line-height:1.65;margin-top:5px;overflow-wrap:anywhere;white-space:pre-wrap}
 .plaza-chat-message.own p{background:#f1fbdc;border-color:#c5d99e;border-radius:10px 0 10px 10px;margin-left:auto}
 .plaza-chat-message.own>span{color:#678648}
-.plaza-chat-error{font-size:12px;color:#9f4d61;background:#fff0f3;padding:10px 14px;line-height:1.7}
+.plaza-reconnect.offline,.plaza-chat-error{color:#9f4d61;background:#fff0f3}
+.plaza-chat-error{font-size:12px;padding:10px 14px;line-height:1.7}
 .plaza-chat-form{padding:13px;border-top:1px solid #b6d1df;background:#eaf5fc}
-.plaza-chat-form>label{display:block;color:#597b93;font-size:11px;margin-bottom:8px}
 .plaza-chat-form>div{display:flex;gap:6px}
 .plaza-chat-form input{width:100%;min-width:0;border:1px solid #9cbed4;border-radius:7px;background:#fff;padding:11px 9px;font-size:13px;color:#305a7d;min-height:44px}
 .plaza-chat-form input:disabled{background:#f0f5f8}
@@ -116,13 +113,11 @@
  .desktop .nav-plaza .portal-icon{width:34px;height:34px}
  .plaza-launch{gap:12px;padding:10px;margin-bottom:20px}
  .plaza-launch-art{width:82px;height:82px}
- .plaza-launch small{font-size:8px;letter-spacing:.4px}
  .plaza-launch strong{font-size:17px;line-height:1.5}
  .plaza-launch>span>span{font-size:11px}
  .plaza-launch>svg{width:18px}
  .plaza-heading{align-items:flex-start;flex-wrap:wrap;gap:8px}
  .plaza-heading h1{font-size:23px}
- .plaza-heading p{font-size:13px}
  .plaza-heading>.button{margin-left:auto;min-height:40px}
  .plaza-scene{min-height:260px}
  .plaza-person-body{transform:scale(1.15)}

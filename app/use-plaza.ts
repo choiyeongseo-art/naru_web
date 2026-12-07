@@ -25,14 +25,14 @@ export function usePlaza(state:HomeState){
       const next:Record<string,PlazaPerson>={};
       for(const [key,entries] of Object.entries(c.presenceState())){
         const person=PlazaPeer.safeParse(entries[entries.length-1]);
-        if(person.success&&person.data.id===key){const old=peers.current[key];next[key]=old?{...person.data,x:old.x,y:old.y,pose:old.pose}:person.data;}
+        if(person.success&&person.data.id===key){const old=peers.current[key];next[key]=old?{...person.data,x:old.x,y:old.y,pose:old.pose,walk:old.walk}:person.data;}
         if(Object.keys(next).length>=100)break;
       }
       next[id]={...me.current};peers.current=next;setPeople(next);
     }).on('broadcast',{event:'move'},({payload})=>{
       if(!active)return;const m=PlazaMove.safeParse(payload);
       if(!m.success||m.data.id===id||!peers.current[m.data.id])return;
-      const next={...peers.current,[m.data.id]:{...peers.current[m.data.id],...m.data}};peers.current=next;setPeople(next);
+      const next={...peers.current,[m.data.id]:{...peers.current[m.data.id],...m.data,walk:m.data.walk??null}};peers.current=next;setPeople(next);
     }).on('broadcast',{event:'chat'},({payload})=>{
       if(!active)return;const m=PlazaChat.safeParse(payload);if(!m.success)return;
       const sender=m.data.sender===id?me.current:peers.current[m.data.sender];if(!sender)return;
@@ -56,13 +56,13 @@ export function usePlaza(state:HomeState){
     setPeople(p=>({...p,[id]:{...me.current}}));
     if(status==='online')void channel.current?.track(me.current);
   },[state.nickname,state.avatar,id,status]);
-  const move=useCallback((position:Pick<PlazaPerson,'x'|'y'|'pose'>,force=false)=>{
+  const move=useCallback((position:Pick<PlazaPerson,'x'|'y'|'pose'|'walk'>,force=false)=>{
     me.current={...me.current,...position};
     setPeople(p=>({...p,[id]:{...me.current}}));
-    if(channel.current&&Date.now()-lastSent.current>(force?0:180)){
+    if(channel.current&&(force||Date.now()-lastSent.current>180)){
       lastSent.current=Date.now();void channel.current.send({type:'broadcast',event:'move',payload:{id,...position}});
       // Presence also carries the latest location for people joining after us.
-      if(force)void channel.current.track(me.current);
+      if(force&&!position.walk)void channel.current.track(me.current);
     }
   },[id]);
   async function send(text:string){

@@ -4,17 +4,20 @@ import { getFurnitureArt, roomArt } from './art';
 import { furnitureView, getFurnitureRotation, type FurnitureRotation } from './furniture-rotation';
 import { furniture, type HomeState, type Item, type FurnitureKind } from './data';
 import { CHARACTER_SELECTION, characterPoses, normalizeCharacter, clampRoomCoordinate, projectRoomPoint, unprojectRoomPoint, roomArrowDelta, type CharacterPlacement } from './character';
-import { getCharacterAtlas, poseDisplayScale, type SpriteViewport } from './character-sprites';
+import { getCharacterAtlas, getWardrobeHairAtlas, poseDisplayScale, type SpriteViewport } from './character-sprites';
 
 export const themes={blue:{wall:'#d6f6fd',wall2:'#fff9dc',floor:'#e5f0f5',accent:'#c1dfea',dark:'#9ebcca'},pink:{wall:'#ffd7f2',wall2:'#fff5f9',floor:'#f2e7ed',accent:'#ebcadc',dark:'#c4a7b7'},lavender:{wall:'#ecd7ff',wall2:'#f5edff',floor:'#eae4f3',accent:'#d9c9ec',dark:'#b5a6c8'},mint:{wall:'#d2fad3',wall2:'#f2fbef',floor:'#e5efe5',accent:'#c1e0cb',dark:'#a3bdad'}};
 
 export function Avatar({hair=0,outfit=0,accessory=0,sprite}:HomeState['avatar']&{sprite?:SpriteViewport}){
  const id='avatar-'+useId().replace(/:/g,'');
+ const hairAtlas=getWardrobeHairAtlas(hair,outfit);
+ if(!sprite&&hairAtlas) sprite={atlas:hairAtlas,frame:hairAtlas.states.idle.frames[0],scale:1};
+ const tintHair=hair!==0&&!hairAtlas;
  const src=['./art/avatar-base.webp','./art/avatar-pink.webp','./art/avatar-lilac.webp','./art/avatar-mint.webp'][outfit]||'./art/avatar-base.webp';
  const hairTone=[[1,1,1],[.84,.72,.64],[1,.80,.87],[.87,.77,.98]][hair]||[1,1,1];
  const tintMatrix=`0 0 ${hairTone[0]} 0 0.04  0 0 ${hairTone[1]} 0 0.04  0 0 ${hairTone[2]} 0 0.04  0 0 0 1 0`;
  return <g transform={sprite?`scale(${sprite.scale})`:undefined}>
-  {hair!==0&&<defs><filter id={id} colorInterpolationFilters='sRGB' x='-5%' y='-5%' width='110%' height='110%'>
+  {tintHair&&<defs><filter id={id} colorInterpolationFilters='sRGB' x='-5%' y='-5%' width='110%' height='110%'>
    <feColorMatrix in='SourceGraphic' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -8 8 0 0 -0.15' result='green-over-red'/>
    <feColorMatrix in='SourceGraphic' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 -12 12 0 -0.05' result='blue-over-green'/>
    <feComposite in='green-over-red' in2='blue-over-green' operator='in' result='hair-mask'/>
@@ -22,7 +25,7 @@ export function Avatar({hair=0,outfit=0,accessory=0,sprite}:HomeState['avatar']&
    <feComposite in='tinted-hair' in2='hair-mask' operator='in' result='masked-tint'/>
    <feComposite in='masked-tint' in2='SourceGraphic' operator='over'/>
   </filter></defs>}
-  {sprite?<g clipPath={`url(#${id}-crop)`} data-sprite-crop='true'><defs><clipPath id={`${id}-crop`} clipPathUnits='userSpaceOnUse'><rect x='-54' y='-133' width='108' height='144'/></clipPath></defs><image className='generated-avatar' href={sprite.atlas.src} x={-54-sprite.frame.x*108/sprite.frame.w} y={-133-sprite.frame.y*144/sprite.frame.h} width={sprite.atlas.width*108/sprite.frame.w} height={sprite.atlas.height*144/sprite.frame.h} preserveAspectRatio='none' filter={hair!==0?'url(#'+id+')':undefined}/></g>:<image className='generated-avatar' href={src} x='-49' y='-118' width='98' height='134' preserveAspectRatio='xMidYMax meet' filter={hair!==0?'url(#'+id+')':undefined}/>}
+  {sprite?<g clipPath={`url(#${id}-crop)`} data-sprite-crop='true'><defs><clipPath id={`${id}-crop`} clipPathUnits='userSpaceOnUse'><rect x='-54' y='-133' width='108' height='144'/></clipPath></defs><image className='generated-avatar' href={sprite.atlas.src} x={-54-sprite.frame.x*108/sprite.frame.w} y={-133-sprite.frame.y*144/sprite.frame.h} width={sprite.atlas.width*108/sprite.frame.w} height={sprite.atlas.height*144/sprite.frame.h} preserveAspectRatio='none' filter={tintHair?'url(#'+id+')':undefined}/></g>:<image className='generated-avatar' href={src} x='-49' y='-118' width='98' height='134' preserveAspectRatio='xMidYMax meet' filter={tintHair?'url(#'+id+')':undefined}/>}
   <g transform={sprite?.frame.face?`translate(${sprite.frame.face.x} ${sprite.frame.face.y}) rotate(${sprite.frame.face.angle}) translate(0 64)`:undefined}>
   {accessory===1&&<g transform='translate(23 -78)' fill='#fff9dc' stroke='#a1bed1' strokeWidth='1'><path d='M-8 0q4-9 10-4-4 2-3 5 5-3 9 1-8 9-16-2Z'/></g>}
   {accessory===2&&<g fill='none' stroke='#82768c' strokeWidth='1.8'><rect x='-23' y='-72' width='19' height='15' rx='4'/><rect x='4' y='-72' width='19' height='15' rx='4'/><path d='M-4-66H4'/></g>}
@@ -31,7 +34,7 @@ export function Avatar({hair=0,outfit=0,accessory=0,sprite}:HomeState['avatar']&
  </g>;
 }
 export function RoomAvatar({appearance,placement,preview=false}:{appearance:HomeState['avatar'];placement:CharacterPlacement;preview?:boolean}){
- const atlas=getCharacterAtlas(appearance.outfit),animation=atlas.states[placement.pose];
+ const atlas=getCharacterAtlas(appearance.outfit,appearance.hair),animation=atlas.states[placement.pose];
  const [frame,setFrame]=useState(placement.frame),[reducedMotion,setReducedMotion]=useState(false),frameRef=useRef(placement.frame);
  useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)');const change=()=>setReducedMotion(media.matches);change();media.addEventListener('change',change);return()=>media.removeEventListener('change',change);},[]);
  useEffect(()=>{frameRef.current=placement.frame;setFrame(placement.frame);},[atlas.src,placement.pose,placement.frame]);

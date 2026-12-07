@@ -110,12 +110,10 @@ body .emoji-bold { font-family: 'Mona Emoji', var(--font-emoji); font-weight: 70
 
 /* Pixel lettering is wider than the previous handwriting face. */
 .desktop .inventory>.mini-tabs>button { font-size:14px; line-height:1.5; word-break:keep-all; padding:8px 3px; }
-.desktop .header-greeting { font-size:13px; white-space:nowrap; }
 .pose-option, .motion-toggle, .character-position-heading { word-break:keep-all; }
 /* Keep compact cards readable with the square Korean glyph widths. */
 .desktop .quiz-teaser h2 { font-size:24px; line-height:1.6; word-break:keep-all; }
 .desktop .quiz-teaser .button { font-size:16px; }
-.desktop .quiz-teaser>small { font-size:12px; word-break:keep-all; }
 @media(max-width:680px) {
  .desktop .side-nav>button { font-size:14px; line-height:1.45; word-break:keep-all; }
 }
