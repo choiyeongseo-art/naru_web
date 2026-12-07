@@ -21,7 +21,7 @@
 
 ## 공개 웹 호스팅과 계정 저장
 
-공개 사이트: https://choiyeongseo-art.github.io/naru-taste-house/
+공개 사이트: https://choiyeongseo-art.github.io/naru_web/
 
 GitHub Pages에서 React/Vite 정적 앱을 제공합니다. ChatGPT 계정이나 Sites 호스팅이 필요하지 않습니다. `main`에 푸시하면 GitHub Actions가 `pnpm build:public`으로 빌드하여 배포합니다. Pages 설정의 배포 소스는 GitHub Actions입니다.
 
@@ -60,7 +60,7 @@ pnpm exec tsc --noEmit
 pnpm build:public
 ```
 
-로컬 주소: `http://127.0.0.1:5173/naru-taste-house/`. OAuth 검증은 허용 Redirect URL로 등록된 실제 HTTPS 공개 주소에서 진행합니다. 다른 정적 호스팅에 배포할 때는 `PUBLIC_BASE_PATH=/`로 빌드할 수 있습니다. 기존 Sites 개발·빌드는 `pnpm dev`, `pnpm build`로 유지합니다.
+로컬 주소: `http://127.0.0.1:5173/naru_web/`. OAuth 검증은 허용 Redirect URL로 등록된 실제 HTTPS 공개 주소에서 진행합니다. 다른 정적 호스팅에 배포할 때는 `PUBLIC_BASE_PATH=/`로 빌드할 수 있습니다. 기존 Sites 개발·빌드는 `pnpm dev`, `pnpm build`로 유지합니다.
 
 ## 주요 파일
 
