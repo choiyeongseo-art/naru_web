@@ -8,13 +8,25 @@ import { getCharacterAtlas, getWardrobeHairAtlas, getWardrobeOutfitAtlas, poseDi
 
 export const themes={blue:{wall:'#d6f6fd',wall2:'#fff9dc',floor:'#e5f0f5',accent:'#c1dfea',dark:'#9ebcca'},pink:{wall:'#ffd7f2',wall2:'#fff5f9',floor:'#f2e7ed',accent:'#ebcadc',dark:'#c4a7b7'},lavender:{wall:'#ecd7ff',wall2:'#f5edff',floor:'#eae4f3',accent:'#d9c9ec',dark:'#b5a6c8'},mint:{wall:'#d2fad3',wall2:'#f2fbef',floor:'#e5efe5',accent:'#c1e0cb',dark:'#a3bdad'}};
 
+function nameSkinPatch(src:string) {
+ const name=src.slice(src.lastIndexOf('/')+1,src.lastIndexOf('.'));
+ return './art/wardrobe/'+name+'-skin.webp';
+}
+
 export function Avatar({hair=0,outfit=0,accessory=0,face=0,sprite}:HomeState['avatar']&{sprite?:SpriteViewport}){
  const id='avatar-'+useId().replace(/:/g,'');
  const wardrobeAtlas=getWardrobeOutfitAtlas(outfit,hair)??getWardrobeHairAtlas(hair,outfit);
  if(!sprite&&wardrobeAtlas) sprite={atlas:wardrobeAtlas,frame:wardrobeAtlas.states.idle.frames[0],scale:1};
- const tintHair=hair>0&&hair<4&&!wardrobeAtlas;
- const faceArt=face===1?'./art/wardrobe/dalli-face.webp':face===2?'./art/wardrobe/morae-face.webp':undefined;
- const faceWidth=hair>=4?44:51;
+ const tintHair=hair>0&&hair<4&&!wardrobeAtlas&&sprite?.atlas.src!=='./art/wardrobe/closet-avatars.webp';
+ const faceArt=face===1?'./art/wardrobe/dalli-face-ink.webp':face===2?'./art/wardrobe/morae-face-ink.webp':undefined;
+ const faceWidth=hair>=4?42:48;
+ const skinRepair=faceArt&&sprite?.frame.face?nameSkinPatch(sprite.atlas.src):undefined;
+ const imageFrame=sprite&&{
+  x:-54-sprite.frame.x*108/sprite.frame.w,
+  y:-133-sprite.frame.y*144/sprite.frame.h,
+  width:sprite.atlas.width*108/sprite.frame.w,
+  height:sprite.atlas.height*144/sprite.frame.h,
+ };
  const src=['./art/avatar-base.webp','./art/avatar-pink.webp','./art/avatar-lilac.webp','./art/avatar-mint.webp'][outfit]||'./art/avatar-base.webp';
  const hairTone=[[1,1,1],[.84,.72,.64],[1,.80,.87],[.87,.77,.98]][hair]||[1,1,1];
  const tintMatrix=`0 0 ${hairTone[0]} 0 0.04  0 0 ${hairTone[1]} 0 0.04  0 0 ${hairTone[2]} 0 0.04  0 0 0 1 0`;
@@ -27,15 +39,13 @@ export function Avatar({hair=0,outfit=0,accessory=0,face=0,sprite}:HomeState['av
    <feComposite in='tinted-hair' in2='hair-mask' operator='in' result='masked-tint'/>
    <feComposite in='masked-tint' in2='SourceGraphic' operator='over'/>
   </filter></defs>}
-  {sprite?<g clipPath={`url(#${id}-crop)`} data-sprite-crop='true'><defs><clipPath id={`${id}-crop`} clipPathUnits='userSpaceOnUse'><rect x='-54' y='-133' width='108' height='144'/></clipPath></defs><image className='generated-avatar' href={sprite.atlas.src} x={-54-sprite.frame.x*108/sprite.frame.w} y={-133-sprite.frame.y*144/sprite.frame.h} width={sprite.atlas.width*108/sprite.frame.w} height={sprite.atlas.height*144/sprite.frame.h} preserveAspectRatio='none' filter={tintHair?'url(#'+id+')':undefined}/></g>:<image className='generated-avatar' href={src} x='-49' y='-118' width='98' height='134' preserveAspectRatio='xMidYMax meet' filter={tintHair?'url(#'+id+')':undefined}/>}
+  {sprite?<g clipPath={`url(#${id}-crop)`} data-sprite-crop='true'><defs><clipPath id={`${id}-crop`} clipPathUnits='userSpaceOnUse'><rect x='-54' y='-133' width='108' height='144'/></clipPath></defs><image className='generated-avatar' href={sprite.atlas.src} {...imageFrame} preserveAspectRatio='none' filter={tintHair?'url(#'+id+')':undefined}/>{skinRepair&&<image href={skinRepair} {...imageFrame} preserveAspectRatio='none'/>}</g>:<image className='generated-avatar' href={src} x='-49' y='-118' width='98' height='134' preserveAspectRatio='xMidYMax meet' filter={tintHair?'url(#'+id+')':undefined}/>}
   <g transform={sprite?.frame.face?`translate(${sprite.frame.face.x} ${sprite.frame.face.y}) rotate(${sprite.frame.face.angle}) translate(0 64)`:undefined}>
-  {faceArt&&<image href={faceArt} data-avatar-face={face} x={-faceWidth/2} y={-72} width={faceWidth} height={22} preserveAspectRatio='none'/>}
+  {faceArt&&<image href={faceArt} data-avatar-face={face} x={-faceWidth/2} y={-72} width={faceWidth} height={21} preserveAspectRatio='none'/>}
   {accessory===4&&<g fill='none' stroke='#30252f' strokeWidth='1.45' strokeLinejoin='round'>
    <rect x='-25' y='-64' width='22' height='8' rx='1.25'/><rect x='3' y='-64' width='22' height='8' rx='1.25'/><path d='M-3-61q3-2 6 0'/>
   </g>}
   {accessory===1&&<g transform='translate(23 -78)' fill='#fff9dc' stroke='#a1bed1' strokeWidth='1'><path d='M-8 0q4-9 10-4-4 2-3 5 5-3 9 1-8 9-16-2Z'/></g>}
-  {accessory===2&&<g fill='none' stroke='#82768c' strokeWidth='1.8'><rect x='-23' y='-72' width='19' height='15' rx='4'/><rect x='4' y='-72' width='19' height='15' rx='4'/><path d='M-4-66H4'/></g>}
-  {accessory===3&&<g><path d='M-31-66v-15q0-25 31-25t31 25v15' fill='none' stroke='#ded1ec' strokeWidth='5'/><path d='M-35-75h9v18h-9Zm61 0h9v18h-9Z' fill='#c5dfed' stroke='#a2b9cb'/></g>}
   </g>
  </g>;
 }
