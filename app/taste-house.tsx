@@ -11,7 +11,7 @@ import PortalIcon from './portal-icon';
 import CharacterControls from './character-controls';
 import { furnitureDirections, getFurnitureRotation, nextFurnitureRotation, withFurnitureRotation, type FurnitureRotation } from './furniture-rotation';
 import { CHARACTER_SELECTION, normalizeCharacter, type CharacterPlacement } from './character';
-import { tasteLooks, visibleAccessory, wardrobeGroups } from './wardrobe';
+import { isDalliPreset, tasteLooks, visibleAccessory, wardrobeGroups } from './wardrobe';
 import { getClosetPreview } from './character-sprites';
 import { friends, results, questions, initialState, furniture, furnitureSparkleCost, places, courses, type HomeState, type FurnitureKind, type Item } from './data';
 
@@ -20,7 +20,13 @@ const serverStorage: HomeStorage = { async load(){const r=await fetch('/api/home
 type Page='home'|'test'|'room'|'closet'|'courses'|'collection'|'plaza';
 const tabs:{id:Page;label:string;icon:typeof Home}[]=[{id:'home',label:'마이홈',icon:Home},{id:'test',label:'취향 찾기',icon:Sparkles},{id:'room',label:'방 꾸미기',icon:Sofa},{id:'closet',label:'옷장',icon:Shirt},{id:'courses',label:'부산 나들이',icon:Compass},{id:'collection',label:'취향 보관함',icon:Heart},{id:'plaza',label:'해운대 광장',icon:Cloud}];
 function Character({id=0,className=''}:{id?:number;className?:string}){return <span className={'character '+friends[id].key+' '+className}><img src={`./characters/${friends[id].key}.png`} alt={friends[id].name} draggable={false}/></span>;}
-function TinyAvatar({avatar,className=''}:{avatar:HomeState['avatar'];className?:string}){return <svg className={className} viewBox='-64 -137 128 155' role='img' aria-label='나의 꾸민 아바타'><g transform='scale(1.066667 1)'><Avatar {...avatar} sprite={getClosetPreview(avatar.outfit,avatar.hair)}/></g></svg>;}
+function TinyAvatar({avatar,className=''}:{avatar:HomeState['avatar'];className?:string}) {
+ return <svg className={className} viewBox='-64 -137 128 155' role='img' aria-label='나의 꾸민 아바타'>
+  {isDalliPreset(avatar)
+   ?<image href='./art/wardrobe/dalli-preset.webp' x={-57.6} y={-133} width={115.2} height={144}/>
+   :<g transform='scale(1.066667 1)'><Avatar {...avatar} sprite={getClosetPreview(avatar.outfit,avatar.hair)}/></g>}
+ </svg>;
+}
 function nodeText(node:ReactNode):string{return Children.toArray(node).map(n=>typeof n==='string'||typeof n==='number'?String(n):isValidElement<{children?:ReactNode}>(n)?nodeText(n.props.children):'').join('');}
 function Button({children,onClick,primary=false,className='',disabled,...props}:React.ButtonHTMLAttributes<HTMLButtonElement>&{primary?:boolean}){return <AstryxButton {...props} label={nodeText(children)||'선택'} size='sm' variant={primary?'primary':'secondary'} isDisabled={disabled} className={`${primary?'button primary':'button'} ${className}`} onClick={onClick}>{children}</AstryxButton>;}
 function PanelTitle({children,extra}:{children:ReactNode;extra?:ReactNode}){return <div className='panel-title'><span>{children}</span>{extra}</div>;}

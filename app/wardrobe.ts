@@ -1,8 +1,15 @@
 import type { HomeState } from './data';
 
+const dalliPreset={hair:4,outfit:5,accessory:4,face:1};
+
+export function isDalliPreset(avatar:HomeState['avatar']) {
+ return avatar.hair===dalliPreset.hair&&avatar.outfit===dalliPreset.outfit&&
+  avatar.accessory===dalliPreset.accessory&&avatar.face===dalliPreset.face;
+}
+
 export const tasteLooks: {name:string;avatar:HomeState['avatar']}[] = [
  {name:'나루',avatar:{hair:6,outfit:4,accessory:1,face:0}},
- {name:'달리',avatar:{hair:4,outfit:5,accessory:4,face:1}},
+ {name:'달리',avatar:dalliPreset},
  {name:'모래',avatar:{hair:5,outfit:6,accessory:0,face:2}},
  {name:'휴식 · 민트',avatar:{hair:0,outfit:3,accessory:0,face:0}},
 ];
