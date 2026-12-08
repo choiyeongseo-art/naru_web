@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import defaultAtlas from './plaza-walk-atlas.json';
-import { getWardrobeHairAtlas } from './character-sprites';
+import { getWardrobeHairAtlas, getWardrobeOutfitAtlas } from './character-sprites';
 import type { HomeState } from './data';
 import type { PlazaWalkDirection } from './plaza-model';
 
@@ -16,12 +16,13 @@ export function PlazaWalkSprite({appearance,direction}:{
   direction:PlazaWalkDirection;
 }){
   const filter = useId();
-  const hairAtlas=getWardrobeHairAtlas(appearance.hair);
-  const frames=hairAtlas?.walk??defaultAtlas.frames;
-  const atlas=hairAtlas??defaultAtlas;
-  const src=hairAtlas?.src??'./art/motions/plaza-walk-right.webp';
+  const outfitAtlas=getWardrobeOutfitAtlas(appearance.outfit,appearance.hair);
+  const wardrobeAtlas=outfitAtlas??getWardrobeHairAtlas(appearance.hair);
+  const frames=wardrobeAtlas?.walk??defaultAtlas.frames;
+  const atlas=wardrobeAtlas??defaultAtlas;
+  const src=wardrobeAtlas?.src??'./art/motions/plaza-walk-right.webp';
   const [frameIndex,setFrameIndex] = useState(0);
-  const hairTint = hairTints[appearance.hair];
+  const hairTint = outfitAtlas?null:hairTints[appearance.hair];
   const outfitTint = outfitTints[appearance.outfit];
 
   useEffect(()=>{

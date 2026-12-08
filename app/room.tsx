@@ -4,15 +4,15 @@ import { getFurnitureArt, roomArt } from './art';
 import { furnitureView, getFurnitureRotation, type FurnitureRotation } from './furniture-rotation';
 import { furniture, type HomeState, type Item, type FurnitureKind } from './data';
 import { CHARACTER_SELECTION, characterPoses, normalizeCharacter, clampRoomCoordinate, projectRoomPoint, unprojectRoomPoint, roomArrowDelta, type CharacterPlacement } from './character';
-import { getCharacterAtlas, getWardrobeHairAtlas, poseDisplayScale, type SpriteViewport } from './character-sprites';
+import { getCharacterAtlas, getWardrobeHairAtlas, getWardrobeOutfitAtlas, poseDisplayScale, type SpriteViewport } from './character-sprites';
 
 export const themes={blue:{wall:'#d6f6fd',wall2:'#fff9dc',floor:'#e5f0f5',accent:'#c1dfea',dark:'#9ebcca'},pink:{wall:'#ffd7f2',wall2:'#fff5f9',floor:'#f2e7ed',accent:'#ebcadc',dark:'#c4a7b7'},lavender:{wall:'#ecd7ff',wall2:'#f5edff',floor:'#eae4f3',accent:'#d9c9ec',dark:'#b5a6c8'},mint:{wall:'#d2fad3',wall2:'#f2fbef',floor:'#e5efe5',accent:'#c1e0cb',dark:'#a3bdad'}};
 
 export function Avatar({hair=0,outfit=0,accessory=0,face=0,sprite}:HomeState['avatar']&{sprite?:SpriteViewport}){
  const id='avatar-'+useId().replace(/:/g,'');
- const hairAtlas=getWardrobeHairAtlas(hair,outfit);
- if(!sprite&&hairAtlas) sprite={atlas:hairAtlas,frame:hairAtlas.states.idle.frames[0],scale:1};
- const tintHair=hair>0&&hair<4&&!hairAtlas;
+ const wardrobeAtlas=getWardrobeOutfitAtlas(outfit,hair)??getWardrobeHairAtlas(hair,outfit);
+ if(!sprite&&wardrobeAtlas) sprite={atlas:wardrobeAtlas,frame:wardrobeAtlas.states.idle.frames[0],scale:1};
+ const tintHair=hair>0&&hair<4&&!wardrobeAtlas;
  const faceArt=face===1?'./art/wardrobe/dalli-face.webp':face===2?'./art/wardrobe/morae-face.webp':undefined;
  const faceWidth=hair>=4?44:51;
  const src=['./art/avatar-base.webp','./art/avatar-pink.webp','./art/avatar-lilac.webp','./art/avatar-mint.webp'][outfit]||'./art/avatar-base.webp';
